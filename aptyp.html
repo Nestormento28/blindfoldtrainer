@@ -1,0 +1,131 @@
+<style>
+    body {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial, Helvetica, sans-serif;
+        text-align: center;
+    }
+    #timer,
+    #resultNode {
+        font-size: 32px;
+    }
+    .hidden {
+        display: none;
+    }
+    .success {
+        background-color: greenyellow;
+    }
+    .dnf {
+        background-color: tomato;
+    }
+</style>
+<body id="body">
+    
+    <div id="wrapper">
+        <p id="timer">
+            0.00
+        </p>
+        <form id="form">
+            <input id="qtPairs" type="number" value="10" min="1"/>
+            <input type="submit" value="Start"/>
+            <label>
+                <input id="disableRepeatedLetters" type="checkbox"/>
+                Disable repeated letters
+            </label>
+        </form>
+        <p id="resultNode">
+            Ready?
+        </p>
+        <form id="formSolve" class="hidden">
+            <input id="solve" type="text"/>
+            <input id="solveSubmit" type="submit" value="Finish"/>
+        </form>
+    </div>
+
+</body>
+
+<script>
+    let resultNode;
+    let form;
+    let allowedLetters;
+    let interval;
+    let timer;
+    let pairs = [];
+    let formSolve;
+    let solve;
+    let solveSubmit;
+    window.addEventListener('DOMContentLoaded', function() {
+        resultNode = document.getElementById('resultNode');
+        form = document.getElementById('form');
+        allowedLetters = ['Q','W','E','R','T','U','I','O','P','A','S','D','F','G','H','J','K','L','X','C','V','B','N','M']
+        solve = document.getElementById('solve');
+        formSolve = document.getElementById('formSolve');
+        solveSubmit = document.getElementById('solveSubmit');
+
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+            reset();
+            form.classList.add('hidden');
+            let numInput = document.getElementById('qtPairs').value;
+            let disableRepeatedLetters = document.getElementById('disableRepeatedLetters').checked;
+            let letters = '';
+            
+            for (let index = 0; index < numInput; index++) {
+                pairs[index] = generatePair(allowedLetters, disableRepeatedLetters)
+                letters = letters + ' - ' + pairs[index];
+            }
+            resultNode.innerText = letters.substring(3);
+            solve.focus();
+            startTimer();
+        });
+
+        function reset() {
+            solveSubmit.classList.remove('hidden');
+            formSolve.classList.remove('hidden');
+            body.classList.remove('dnf');
+            body.classList.remove('success');
+            resultNode.classList.remove('hidden');
+            solve.value = "";
+            pairs = [];
+        }
+
+        solve.addEventListener("input", (e) => {
+            resultNode.classList.add('hidden');
+        });
+
+        formSolve.addEventListener("submit", function(e) {
+            e.preventDefault();
+            clearInterval(interval);
+            let rightAnswer = pairs.toString().replaceAll(",","")
+            let userAnswer = solve.value.replaceAll(" ", "").toUpperCase();
+            const body = document.getElementById('body');
+            body.classList.add(rightAnswer == userAnswer ? 'success' : 'dnf')
+            form.classList.remove('hidden');
+            resultNode.classList.remove('hidden');
+            solveSubmit.classList.add('hidden');
+        });
+
+    });
+
+
+    function startTimer() {
+        timer = document.getElementById('timer');
+        startTime = Date.now();
+        interval = setInterval(() => {
+            const diff = Date.now() - startTime; // milisegundos reales
+            const centesimas = Math.floor(diff / 10) % 100;
+            const segundos = Math.floor(diff / 1000);
+            timer.innerText = `${segundos}.${centesimas.toString().padStart(2, "0")}s`;
+        }, 10);
+    }
+
+    function generatePair(array, noRepeat) {
+        let r = Math.floor(Math.random() * array.length);
+        let r2 = Math.floor(Math.random() * array.length);
+        while (noRepeat && r == r2) {
+            r2 = Math.floor(Math.random() * array.length);
+        }
+        return array[r].toString() + array[r2].toString()
+    }
+</script>
